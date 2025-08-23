@@ -524,7 +524,8 @@ export default function AdminDashboard() {
                               size="sm"
                               variant="outline"
                               onClick={() => handleDeleteEmployee(employee.id)}
-                              className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                              disabled={true}
                             >
                               Delete
                             </Button>
@@ -579,7 +580,8 @@ export default function AdminDashboard() {
                               size="sm"
                               variant="outline"
                               onClick={() => handleDeleteCategory(category.id)}
-                              className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                              disabled={true}
                             >
                               Delete
                             </Button>
@@ -696,7 +698,8 @@ export default function AdminDashboard() {
                               size="sm"
                               variant="outline"
                               onClick={() => handleDeleteForm(form.id)}
-                              className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                              disabled={true}
                             >
                               Delete
                             </Button>
