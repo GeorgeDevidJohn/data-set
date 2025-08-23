@@ -346,8 +346,8 @@ export const submissionService = {
     // Transform data to match SubmissionWithData interface
     return data.map(submission => {
       const data: Record<string, string | number | undefined> = {}
-      submission.data.forEach((item: any) => {
-        data[item.field.label] = item.field_value
+      submission.data.forEach((item: { field: { label: string }; field_value: string | null }) => {
+        data[item.field.label] = item.field_value || undefined
       })
 
       return {
@@ -381,7 +381,8 @@ export const submissionService = {
     if (submissionError) throw submissionError
 
     // Update submission data
-    const submissionData = fields.form.fields.map((field: any) => ({
+    const formFields = (fields as unknown as { form: { fields: { id: string; label: string }[] } }).form.fields;
+    const submissionData = formFields.map((field: { id: string; label: string }) => ({
       submission_id: submissionId,
       field_id: field.id,
       field_value: data[field.label]?.toString() || null
