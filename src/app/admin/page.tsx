@@ -30,7 +30,7 @@ interface FormFieldInput {
 
 export default function AdminDashboard() {
   const router = useRouter();
-  const { logout, user } = useAuth();
+  const { logout, user, isLoading: authLoading } = useAuth();
   const [categories, setCategories] = useState<Category[]>([]);
   const [employees, setEmployees] = useState<User[]>([]);
   const [customForms, setCustomForms] = useState<CustomForm[]>([]);
@@ -67,12 +67,17 @@ export default function AdminDashboard() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (user?.role !== 'admin') {
+    // Wait for authentication to be fully loaded
+    if (user === null && !authLoading) {
       router.push('/');
       return;
     }
-    loadData();
-  }, [user, router]);
+    
+    // Only load data if user is admin and authentication is loaded
+    if (user?.role === 'admin') {
+      loadData();
+    }
+  }, [user, authLoading, router]);
 
   const loadData = async () => {
     try {
@@ -381,7 +386,8 @@ export default function AdminDashboard() {
     }
   };
 
-  if (isLoading) {
+  // Show loading while authentication is being checked or data is loading
+  if (authLoading || isLoading || user === undefined) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
         <div className="text-center">
@@ -392,7 +398,20 @@ export default function AdminDashboard() {
     );
   }
 
-  if (!user || user.role !== 'admin') {
+  // Check if user is not authenticated or not admin
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Not Authenticated</div>
+          <p className="text-slate-600 dark:text-slate-400">Please log in to access this page.</p>
+          <Button onClick={() => router.push('/')} className="mt-4">Go to Login</Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (user.role !== 'admin') {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
         <div className="text-center">

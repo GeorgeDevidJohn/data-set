@@ -10,19 +10,24 @@ import { FormWithFields, SubmissionWithData } from "@/types/database";
 
 export default function EmployeeDashboard() {
   const router = useRouter();
-  const { logout, user } = useAuth();
+  const { logout, user, isLoading: authLoading } = useAuth();
   const [assignedForms, setAssignedForms] = useState<FormWithFields[]>([]);
   const [formSubmissions, setFormSubmissions] = useState<SubmissionWithData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
-    if (user?.role !== 'employee') {
+    // Wait for authentication to be fully loaded
+    if (user === null && !authLoading) {
       router.push('/');
       return;
     }
-    loadData();
-  }, [user, router]);
+    
+    // Only load data if user is employee and authentication is loaded
+    if (user?.role === 'employee') {
+      loadData();
+    }
+  }, [user, authLoading, router]);
 
   const loadData = async () => {
     try {
@@ -65,7 +70,8 @@ export default function EmployeeDashboard() {
     (form.description && form.description.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
-  if (isLoading) {
+  // Show loading while authentication is being checked or data is loading
+  if (authLoading || isLoading || user === undefined) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
         <div className="text-center">
@@ -76,7 +82,20 @@ export default function EmployeeDashboard() {
     );
   }
 
-  if (!user || user.role !== 'employee') {
+  // Check if user is not authenticated or not employee
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Not Authenticated</div>
+          <p className="text-slate-600 dark:text-slate-400">Please log in to access this page.</p>
+          <Button onClick={() => router.push('/')} className="mt-4">Go to Login</Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (user.role !== 'employee') {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
         <div className="text-center">

@@ -13,7 +13,7 @@ import { FormWithFields, SubmissionWithData } from "@/types/database";
 export default function EmployeeFormPage() {
   const router = useRouter();
   const params = useParams();
-  const { logout, user } = useAuth();
+  const { logout, user, isLoading: authLoading } = useAuth();
   const [form, setForm] = useState<FormWithFields | null>(null);
   const [formData, setFormData] = useState<Record<string, string | number | undefined>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -24,11 +24,18 @@ export default function EmployeeFormPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (!params.id || !user) return;
-
-    const formId = params.id as string;
-    loadFormData(formId);
-  }, [params.id, user]);
+    // Wait for authentication to be fully loaded
+    if (user === null) {
+      router.push('/');
+      return;
+    }
+    
+    // Only load data if user is authenticated and has an ID
+    if (params.id && user?.role === 'employee') {
+      const formId = params.id as string;
+      loadFormData(formId);
+    }
+  }, [params.id, user, router]);
 
   const loadFormData = async (formId: string) => {
     try {
@@ -165,7 +172,8 @@ export default function EmployeeFormPage() {
     setEditFormData({});
   };
 
-  if (isLoading) {
+  // Show loading while authentication is being checked or data is loading
+  if (authLoading || isLoading || user === undefined) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
         <div className="text-center">
@@ -188,13 +196,26 @@ export default function EmployeeFormPage() {
     );
   }
 
+  // Check if user is not authenticated or not employee
   if (!user) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
         <div className="text-center">
-          <div className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Access Denied</div>
+          <div className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Not Authenticated</div>
           <p className="text-slate-600 dark:text-slate-400">Please log in to access this form.</p>
           <Button onClick={() => router.push('/')}>Go to Login</Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (user.role !== 'employee') {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Access Denied</div>
+          <p className="text-slate-400">You don&apos;t have permission to access this form.</p>
+          <Button onClick={() => router.push('/employee')}>Back to Dashboard</Button>
         </div>
       </div>
     );
