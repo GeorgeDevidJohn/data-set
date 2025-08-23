@@ -4,9 +4,7 @@ import {
   Category, 
   CustomForm, 
   FormField, 
-  FormAssignment, 
   FormSubmission, 
-  SubmissionData,
   FormWithFields,
   SubmissionWithData
 } from '@/types/database'
@@ -101,7 +99,16 @@ export const formService = {
     if (error) throw error
     
     // Transform the data to include assignedEmployees array
-    const formsWithAssignments = data.map((form: any) => ({
+    const formsWithAssignments = data.map((form: { 
+      id: string; 
+      title: string; 
+      description: string | null; 
+      category_id: string; 
+      is_active: boolean; 
+      created_at: string; 
+      updated_at: string; 
+      assignments?: { user: { id: string; name: string } }[] 
+    }) => ({
       ...form,
       assignedEmployees: form.assignments?.map((assignment: { user: { id: string; name: string } }) => assignment.user.id) || []
     }))
@@ -139,7 +146,7 @@ export const formService = {
       .eq('form.is_active', true)
     
     if (error) throw error
-    return data.map(item => item.form) as FormWithFields[]
+    return data.map(item => item.form) as unknown as FormWithFields[]
   },
 
   async create(form: Omit<CustomForm, 'id' | 'created_at' | 'updated_at'>, fields: Omit<FormField, 'id' | 'form_id' | 'created_at'>[], assignedUsers: string[]) {
@@ -303,8 +310,8 @@ export const submissionService = {
     // Transform data to match SubmissionWithData interface
     return data.map(submission => {
       const data: Record<string, string | number | undefined> = {}
-      submission.data.forEach((item: any) => {
-        data[item.field.label] = item.field_value
+      submission.data.forEach((item: { field: { label: string }; field_value: string | null }) => {
+        data[item.field.label] = item.field_value || undefined
       })
 
       return {
